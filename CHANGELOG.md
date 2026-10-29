@@ -1,6 +1,6 @@
 # Change history for ui-organizations
 
-## 7.0.0 (IN PROGRESS)
+* Keep assigned account numbers editable in the integration form and warn about duplicates. Refs UIORGS-481.
 
 ## [6.0.1](https://github.com/folio-org/ui-organizations/tree/v6.0.1) (2025-05-05)
 [Full Changelog](https://github.com/folio-org/ui-organizations/compare/v6.0.0...v6.0.1)
