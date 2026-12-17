@@ -7,6 +7,7 @@ import {
 
 import OrganizationsList from './OrganizationsList';
 import { useOrganizations } from './hooks';
+import { LIST_IGNORED_QUERY_PARAMS } from './utils';
 
 const resetData = () => {};
 
@@ -15,7 +16,10 @@ export const OrganizationsListContainer = () => {
     pagination,
     changePage,
     refreshPage,
-  } = usePagination({ limit: RESULT_COUNT_INCREMENT, offset: 0 });
+  } = usePagination(
+    { limit: RESULT_COUNT_INCREMENT, offset: 0 },
+    { ignoredSearchParams: LIST_IGNORED_QUERY_PARAMS },
+  );
   const {
     organizations,
     totalRecords,

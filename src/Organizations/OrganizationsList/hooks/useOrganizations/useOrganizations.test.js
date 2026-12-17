@@ -90,6 +90,39 @@ describe('useOrganizations', () => {
     });
   });
 
+  it('should not count or include the connected Tasks and Jobs pane layer in the query', async () => {
+    useLocation.mockReturnValue({
+      search: queryString.stringify({ layer: 'connected-tasks-jobs' }),
+    });
+
+    const { result } = renderTestHook({
+      pagination: { limit: 5, offset: 0, timestamp: 42 },
+    });
+
+    await waitForLoading(result);
+
+    expect(getMock).not.toHaveBeenCalled();
+    expect(result.current.organizations).toEqual([]);
+  });
+
+  it('should leave the pane layer out of the CQL query', async () => {
+    useLocation.mockReturnValue({
+      search: queryString.stringify({
+        layer: 'connected-tasks-jobs',
+        status: 'Active',
+      }),
+    });
+
+    const { result } = renderTestHook({
+      pagination: { limit: 5, offset: 0, timestamp: 42 },
+    });
+
+    await waitForLoading(result);
+
+    expect(getMock.mock.calls[0][1].searchParams.query).not.toContain('layer');
+    expect(getMock.mock.calls[0][1].searchParams.query).toContain('status');
+  });
+
   describe('Datetime filters', () => {
     const dateTimeConfig = {
       from: '2014-07-14',

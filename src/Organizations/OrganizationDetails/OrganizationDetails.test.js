@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { render, screen } from '@folio/jest-config-stripes/testing-library/react';
 import user from '@folio/jest-config-stripes/testing-library/user-event';
+import { Pluggable } from '@folio/stripes/core';
 
 import { organizationTypes as organizationTypesMock } from 'fixtures';
 import OrganizationDetails from './OrganizationDetails';
@@ -45,7 +46,7 @@ const wrapper = ({ children }) => (
 );
 
 const defaultProps = {
-  organization: { name: 'Amazon', organizationTypes: ['e7e9af00-c12c-448f-8ad1-d15ff209605a'] },
+  organization: { id: 'organization-id', name: 'Amazon', organizationTypes: ['e7e9af00-c12c-448f-8ad1-d15ff209605a'] },
   organizationCategories: [],
   integrationConfigs: [],
   duplicateAccounts: [],
@@ -62,6 +63,10 @@ const renderOrganizationDetails = (props = defaultProps) => render(
 );
 
 describe('OrganizationDetails', () => {
+  beforeEach(() => {
+    Pluggable.mockClear();
+  });
+
   it('should display Summary accordion', () => {
     renderOrganizationDetails();
 
@@ -95,7 +100,7 @@ describe('OrganizationDetails', () => {
   it('should display Vendor info accordion when org is vendor', () => {
     renderOrganizationDetails({
       ...defaultProps,
-      organization: { name: 'Amazon', isVendor: true },
+      organization: { id: 'organization-id', name: 'Amazon', isVendor: true },
     });
 
     expect(screen.getByText('OrganizationVendorInfo')).toBeDefined();
@@ -104,7 +109,7 @@ describe('OrganizationDetails', () => {
   it('should display Agreements accordion when org is vendor', () => {
     renderOrganizationDetails({
       ...defaultProps,
-      organization: { name: 'Amazon', isVendor: true },
+      organization: { id: 'organization-id', name: 'Amazon', isVendor: true },
     });
 
     expect(screen.getByText('OrganizationAgreements')).toBeDefined();
@@ -113,7 +118,7 @@ describe('OrganizationDetails', () => {
   it('should display Integration details accordion', () => {
     renderOrganizationDetails({
       ...defaultProps,
-      organization: { name: 'Amazon', isVendor: true },
+      organization: { id: 'organization-id', name: 'Amazon', isVendor: true },
     });
 
     expect(screen.getByText('IntegrationDetails')).toBeDefined();
@@ -122,7 +127,7 @@ describe('OrganizationDetails', () => {
   it('should display Accounts accordion when org is vendor', () => {
     renderOrganizationDetails({
       ...defaultProps,
-      organization: { name: 'Amazon', isVendor: true },
+      organization: { id: 'organization-id', name: 'Amazon', isVendor: true },
     });
 
     expect(screen.getByText('OrganizationAccounts')).toBeDefined();
@@ -132,6 +137,7 @@ describe('OrganizationDetails', () => {
     renderOrganizationDetails({
       ...defaultProps,
       organization: {
+        id: 'organization-id',
         name: 'Amazon',
         isVendor: true,
         isDonor: true,
@@ -158,7 +164,7 @@ describe('OrganizationDetails', () => {
     renderOrganizationDetails({
       ...defaultProps,
       isBankingInformationEnabled: true,
-      organization: { name: 'Amazon', isVendor: true },
+      organization: { id: 'organization-id', name: 'Amazon', isVendor: true },
     });
 
     expect(screen.getByText('OrganizationBankingInfo')).toBeInTheDocument();
@@ -170,7 +176,7 @@ describe('OrganizationDetails', () => {
 
       renderOrganizationDetails({
         ...defaultProps,
-        organization: { name: 'Amazon', isVendor: true },
+        organization: { id: 'organization-id', name: 'Amazon', isVendor: true },
         onEdit,
       });
 
@@ -182,7 +188,7 @@ describe('OrganizationDetails', () => {
     it('should open confirmation modal when delete action is pressed', async () => {
       renderOrganizationDetails({
         ...defaultProps,
-        organization: { name: 'Amazon', isVendor: true },
+        organization: { id: 'organization-id', name: 'Amazon', isVendor: true },
       });
 
       await user.click(screen.getByTestId('delete-organization'));
@@ -193,7 +199,7 @@ describe('OrganizationDetails', () => {
     it('should not display view export log action when there are no integrations', () => {
       renderOrganizationDetails({
         ...defaultProps,
-        organization: { name: 'Amazon', isVendor: true },
+        organization: { id: 'organization-id', name: 'Amazon', isVendor: true },
         integrationConfigs: [],
       });
 
@@ -205,7 +211,7 @@ describe('OrganizationDetails', () => {
 
       renderOrganizationDetails({
         ...defaultProps,
-        organization: { name: 'Amazon', isVendor: true },
+        organization: { id: 'organization-id', name: 'Amazon', isVendor: true },
         onViewExportLog,
         integrationConfigs: [{ id: 'integrationConfigId' }],
       });
@@ -216,11 +222,45 @@ describe('OrganizationDetails', () => {
     });
   });
 
+  describe('Connected Tasks/Jobs', () => {
+    const organization = {
+      id: 'organization-id',
+      name: 'Amazon',
+      code: 'AMAZ',
+      status: 'Active',
+      organizationTypes: [],
+    };
+
+    it.each([
+      'ConnectedTasksJobsButton',
+      'ConnectedTasksJobsPane',
+    ])('should provide the %s plugin for the organization', (componentType) => {
+      renderOrganizationDetails({ ...defaultProps, organization });
+
+      const pluginProps = Pluggable.mock.calls.find(([props]) => (
+        props.componentType === componentType
+      ))[0];
+
+      expect(pluginProps).toEqual(expect.objectContaining({
+        componentType,
+        recordId: 'organization-id',
+        recordObject: {
+          code: 'AMAZ',
+          name: 'Amazon',
+          status: 'Active',
+        },
+        recordType: 'organization',
+        recordUrl: '/',
+        type: 'task-list',
+      }));
+    });
+  });
+
   describe('Tags', () => {
     it('should tags pane when badge is clicked', async () => {
       renderOrganizationDetails({
         ...defaultProps,
-        organization: { name: 'Amazon', isVendor: true },
+        organization: { id: 'organization-id', name: 'Amazon', isVendor: true },
       });
 
       await user.click(screen.getAllByTitle('stripes-acq-components.showTags')[0]);
