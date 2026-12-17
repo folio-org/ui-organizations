@@ -43,6 +43,11 @@ import {
 } from '@folio/stripes-acq-components';
 
 import {
+  ConnectedTasksJobsButton,
+  ConnectedTasksJobsPane,
+} from '../../common/components';
+import {
+  CONNECTED_RECORD_TYPES,
   NOTES_ROUTE,
   ORGANIZATION_VERSIONS_VIEW_ROUTE,
   ORGANIZATIONS_ROUTE,
@@ -203,12 +208,23 @@ const OrganizationDetails = ({
     ],
   );
 
+  const connectedTasksJobsProps = {
+    recordId: organization.id,
+    recordObject: {
+      code: organization.code,
+      name: organization.name,
+      status: organization.status,
+    },
+    recordType: CONNECTED_RECORD_TYPES.ORGANIZATION,
+  };
+
   const detailsLastMenu = (
     <PaneMenu>
       <TagsBadge
         tagsQuantity={get(organization, 'tags.tagList', []).length}
         tagsToggle={toggleTagsPane}
       />
+      <ConnectedTasksJobsButton {...connectedTasksJobsProps} />
       <VersionHistoryButton onClick={openVersionHistory} />
     </PaneMenu>
   );
@@ -453,6 +469,7 @@ const OrganizationDetails = ({
           />
         )}
       </Pane>
+      <ConnectedTasksJobsPane {...connectedTasksJobsProps} />
 
       {
         isTagsOpened && (

@@ -1,4 +1,3 @@
-import queryString from 'query-string';
 import { useQuery } from 'react-query';
 import { useLocation } from 'react-router';
 
@@ -12,6 +11,7 @@ import {
   VENDORS_API,
 } from '@folio/stripes-acq-components';
 
+import { getQueryParams } from '../../utils';
 import { useBuildQuery } from '../useBuildQuery';
 
 export const useOrganizations = ({
@@ -25,7 +25,7 @@ export const useOrganizations = ({
 
   const { search } = useLocation();
   const buildQuery = useBuildQuery();
-  const queryParams = queryString.parse(search);
+  const queryParams = getQueryParams(search);
   const filtersCount = getFiltersCount(queryParams);
 
   const query = buildQuery(queryParams, { timezone });
