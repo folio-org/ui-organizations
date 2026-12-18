@@ -4,7 +4,7 @@ import {
   injectIntl,
   FormattedMessage,
 } from 'react-intl';
-import { Field } from 'redux-form';
+import { Field } from 'react-final-form';
 
 import { stripesShape } from '@folio/stripes/core';
 import { Select } from '@folio/stripes/components';
@@ -80,6 +80,7 @@ class TypeSettings extends Component {
         stripes={stripes}
         validate={setRequiredValidation}
         visibleFields={['name', 'status']}
+        formType="final-form"
       />
     );
   }
