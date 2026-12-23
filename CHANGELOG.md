@@ -9,6 +9,7 @@
 * Hide deprecated acquisition methods in the EDI "Default acquisition methods", except the saved ones, which are marked as deprecated. Show translated method names. Refs UIORGS-487.
 * Add email as transmission method for ordering integrations. Refs UIORGS-477.
 * Integrate the Connected Tasks/Jobs fourth pane into the organization detail view. Refs UIORGS-488.
+* Fix saving an ordering integration after its schedule was selected and cleared again. Refs UIORGS-491.
 
 ## [7.0.0](https://github.com/folio-org/ui-organizations/tree/v7.0.0) (2026-04-17)
 [Full Changelog](https://github.com/folio-org/ui-organizations/compare/v6.0.1...v7.0.0)
