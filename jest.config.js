@@ -9,4 +9,8 @@ module.exports = {
     ...acqConfig.setupFiles,
     path.join(__dirname, './test/jest/setupFiles.js'),
   ],
+  // keyboardjs@2.8 ships ESM in lib/, which stripes-components imports directly
+  transformIgnorePatterns: stripesConfig.transformIgnorePatterns.map(
+    (pattern) => pattern.replace('(?!', '(?!keyboardjs|'),
+  ),
 };
