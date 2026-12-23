@@ -26,11 +26,14 @@ export const useIntegrationConfigMutation = (options = {}) => {
         }
       }
 
-      const scheduleParameters = json
-        .exportTypeSpecificParameters
-        ?.vendorEdiOrdersExportConfig
-        ?.ediSchedule
-        ?.scheduleParameters;
+      const ediSchedule = vendorConfig?.ediSchedule;
+
+      // The backend rejects schedule parameters without a time, even if the schedule is disabled.
+      if (ediSchedule && !ediSchedule.enableScheduledExport && !ediSchedule.scheduleParameters?.scheduleTime) {
+        delete ediSchedule.scheduleParameters;
+      }
+
+      const scheduleParameters = ediSchedule?.scheduleParameters;
 
       if (scheduleParameters?.weekDays) {
         scheduleParameters.weekDays = Object.keys(scheduleParameters.weekDays)

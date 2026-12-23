@@ -19,6 +19,18 @@ const wrapper = ({ children }) => (
   </QueryClientProvider>
 );
 
+const mutate = async (config) => {
+  const postMock = jest.fn();
+
+  useOkapiKy.mockClear().mockReturnValue({ post: postMock });
+
+  const { result } = renderHook(() => useIntegrationConfigMutation(), { wrapper });
+
+  await result.current.mutateIntegrationConfig(config);
+
+  return postMock.mock.calls[0][1].json.exportTypeSpecificParameters.vendorEdiOrdersExportConfig;
+};
+
 describe('useIntegrationConfigMutation', () => {
   it('should make post request when id is not provided', async () => {
     const postMock = jest.fn();
@@ -108,18 +120,6 @@ describe('useIntegrationConfigMutation', () => {
       },
     });
 
-    const mutate = async (config) => {
-      const postMock = jest.fn();
-
-      useOkapiKy.mockClear().mockReturnValue({ post: postMock });
-
-      const { result } = renderHook(() => useIntegrationConfigMutation(), { wrapper });
-
-      await result.current.mutateIntegrationConfig(config);
-
-      return postMock.mock.calls[0][1].json.exportTypeSpecificParameters.vendorEdiOrdersExportConfig;
-    };
-
     it('should drop the FTP settings of an email integration and keep the EDI config', async () => {
       const vendorConfig = await mutate(buildConfig(TRANSMISSION_METHOD.email));
 
@@ -133,6 +133,37 @@ describe('useIntegrationConfigMutation', () => {
 
       expect(vendorConfig.ediEmail).toBeUndefined();
       expect(vendorConfig.ediFtp).toEqual({ ftpPort: '21' });
+    });
+  });
+
+  describe('Disabled schedule', () => {
+    const buildConfig = (scheduleParameters) => ({
+      exportTypeSpecificParameters: {
+        vendorEdiOrdersExportConfig: {
+          ediSchedule: {
+            enableScheduledExport: false,
+            scheduleParameters,
+          },
+        },
+      },
+    });
+
+    it('should drop the schedule parameters when no time is set', async () => {
+      const { ediSchedule } = await mutate(buildConfig({ schedulePeriod: SCHEDULE_PERIODS.none }));
+
+      expect(ediSchedule).toEqual({ enableScheduledExport: false });
+    });
+
+    it('should keep the schedule parameters when a time is set', async () => {
+      const { ediSchedule } = await mutate(buildConfig({
+        schedulePeriod: SCHEDULE_PERIODS.none,
+        scheduleTime: '12:00:00.000Z',
+      }));
+
+      expect(ediSchedule.scheduleParameters).toEqual({
+        schedulePeriod: SCHEDULE_PERIODS.none,
+        scheduleTime: '12:00:00',
+      });
     });
   });
 });
